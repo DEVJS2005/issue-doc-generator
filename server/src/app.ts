@@ -10,7 +10,7 @@ import { exigirAdmin, pareceApi } from "./auth/acesso.js";
 import { criarAutenticadorBanco, lerUsuariosDoEnv, type Autenticador } from "./auth/autenticador.js";
 import { criarProvedorOidc, type ProvedorSso } from "./auth/oidc.js";
 import { registrarSso } from "./rotas/sso.js";
-import { criarChaves } from "./auth/chaves.js";
+import { criarChaves, segredoGuardado } from "./auth/chaves.js";
 import { criarSessoes } from "./auth/sessao.js";
 import { registrarAuditoria } from "./auditoria.js";
 import { registrarCabecalhos, registrarErros } from "./seguranca.js";
@@ -103,14 +103,25 @@ export async function montarApp(config: Config, opcoes: OpcoesApp = {}) {
     }
   }
 
-  const chaves = criarChaves(config.segredoSessao);
+  // Sem SEGREDO_SESSAO, o segredo vem do arquivo "segredo-sessao" ao lado do banco (criado na 1ª
+  // subida): sobrevive aos reinícios, e a verificação em duas etapas continua abrindo.
+  const guardado = config.segredoSessao ? null : segredoGuardado(config.arquivoBanco);
+  const chaves = criarChaves(config.segredoSessao || guardado?.segredo || "");
+  if (guardado?.criado) {
+    app.log.warn(
+      `SEGREDO_SESSAO vazio: gerado um segredo e guardado em ${guardado.arquivo}. Inclua esse arquivo no backup do volume e não o apague: ` +
+        "sem ele, a verificação em duas etapas de todos deixa de funcionar.",
+    );
+  } else if (guardado) {
+    app.log.info(`SEGREDO_SESSAO vazio: usando o segredo guardado em ${guardado.arquivo}.`);
+  }
   const sessoes = criarSessoes(chaves.chave("sso-estado"), config.sessaoHoras);
   const sessoesBanco = new RepositorioSessoes(banco, config.sessaoHoras * 3_600_000);
   const travas = new RepositorioTravasLogin(banco);
   const mfa = new RepositorioMfa(banco, chaves.chave("mfa"));
   const seloDesafio = criarSessoes(chaves.chave("mfa-desafio"), config.sessaoHoras);
   if (chaves.segredoTemporario) {
-    app.log.warn("SEGREDO_SESSAO vazio: usando um segredo temporário; um login único (SSO) em andamento falha se o servidor reiniciar.");
+    app.log.warn("Banco em memória e SEGREDO_SESSAO vazio: usando um segredo temporário, que muda a cada reinício.");
   }
   if (!ajustes.provedor()) {
     app.log.warn("Nenhum provedor de IA pronto: confira a chave no .env e o provedor e o modelo na administração.");

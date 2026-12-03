@@ -39,7 +39,8 @@ Para quem instala (detalhes no [guia do Docker](docs/INSTALACAO-DOCKER.md)):
 - Use HTTPS atrás de um proxy e diga ao servidor quem é o proxy: `CONFIAR_PROXY` com o IP ou a
   faixa dele (ex.: `127.0.0.1`). Sem proxy, deixe `false` e não exponha a porta 3000 para fora.
 - Gere um `SEGREDO_SESSAO` longo e aleatório e não troque sem avisar: os segredos do MFA dependem
-  dele.
+  dele. Sem ele, o servidor gera um e o guarda no arquivo `segredo-sessao`, ao lado do banco
+  (permissão só do dono): proteja esse arquivo como o próprio segredo.
 - Ligue `ADMIN_EXIGE_MFA=true`, para todo admin ter uma segunda etapa (código do aplicativo ou
   chave de acesso).
 - Defina `BACKUP_CHAVE` e guarde uma cópia dela fora do servidor. Copie a pasta `backups` do

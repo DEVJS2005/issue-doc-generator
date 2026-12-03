@@ -185,7 +185,8 @@ autenticador (Google Authenticator, Microsoft Authenticator, 1Password…). Com
 - Quem perder o celular entra com um dos **códigos de recuperação** (aparecem uma vez, ao ligar).
   Sem eles, um admin desliga o MFA da pessoa na Administração, e ela liga de novo.
 - **Não troque o `SEGREDO_SESSAO` sem avisar:** os segredos do MFA ficam cifrados com uma chave
-  derivada dele. Trocado, os códigos do aplicativo param de valer para todos; os códigos de
+  derivada dele. Sem `SEGREDO_SESSAO` no `.env`, ele fica no arquivo `segredo-sessao` do volume:
+  não apague esse arquivo e inclua-o no backup do volume. Trocado, os códigos do aplicativo param de valer para todos; os códigos de
   recuperação continuam funcionando, e cada pessoa liga o MFA de novo (ou um admin desliga para ela).
 - Baixar backup e criar ou promover admin pedem a senha de novo (vale por 5 minutos).
 
