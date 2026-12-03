@@ -1,4 +1,5 @@
 categoria: Corrigido
+pr: 65
 decisao: sem `SEGREDO_SESSAO`, o segredo é gerado uma vez e guardado no arquivo `segredo-sessao` ao lado do banco (fora dele, para um backup só do banco não abrir os segredos do MFA)
 ---
 - **Verificação em duas etapas sem `SEGREDO_SESSAO`:** com o segredo vazio, o servidor sorteava
