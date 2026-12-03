@@ -493,7 +493,9 @@ Resumo das proteções. Para relatar uma vulnerabilidade, veja o [SECURITY.md](S
   `URL_PUBLICA` (um site falso não consegue usar). O banco guarda só a chave pública; o desafio
   vale 5 minutos e uma vez.
 - **Segredo do servidor:** o `SEGREDO_SESSAO` não é usado direto. Cada uso (estado do SSO, MFA,
-  desafios de login) tem a própria subchave, derivada por HKDF-SHA256.
+  desafios de login) tem a própria subchave, derivada por HKDF-SHA256. Sem ele no `.env`, o
+  servidor gera um na 1ª subida e o guarda no arquivo `segredo-sessao`, ao lado do banco e fora
+  dele: um backup só do banco não abre os segredos do MFA.
 - **Jira:** só os projetos de `JIRA_PROJETOS`, conferidos no servidor; a URL do Jira só aparece
   para o admin.
 - **Acesso:** toda rota da API exige login, menos uma lista curta de rotas públicas (saúde, login,
@@ -533,7 +535,7 @@ Só segredos e infraestrutura. Provedor, modelo, limites, usuários e retenção
 |---|---|---|
 | `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` | (vazio) | Chaves dos provedores que podem ser escolhidos. Ficam só no servidor. |
 | `OPENAI_BASE_URL` | (vazio) | URL base do servidor compatível com a OpenAI. |
-| `SEGREDO_SESSAO` | (vazio = temporário) | Origem das subchaves do servidor (HKDF, uma por uso), como a que assina o estado do login único (SSO). A sessão de login fica no banco. |
+| `SEGREDO_SESSAO` | (vazio = gerado e guardado no arquivo `segredo-sessao`, ao lado do banco) | Origem das subchaves do servidor (HKDF, uma por uso), como a que assina o estado do login único (SSO). A sessão de login fica no banco. |
 | `SESSAO_HORAS` | `12` | Duração da sessão. |
 | `ADMIN_EXIGE_MFA` | `false` | `true` = administradores só usam o sistema depois de ligar a verificação em duas etapas. |
 | `URL_PUBLICA` | (vazio) | Endereço do sistema (https com domínio; http só com localhost). Liga a chave de acesso. |
